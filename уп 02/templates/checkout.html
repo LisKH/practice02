@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Оформление заказа{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <h2 style="color: #498c51; margin-bottom: 25px;">✅ Оформление заказа</h2>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <!-- Левая колонка - форма -->
+        <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 15px rgba(0,0,0,0.08);">
+            <h3 style="margin-bottom: 20px; color: #333;">📋 Данные для доставки</h3>
+            
+            <form method="POST">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">
+                        Пункт выдачи <span style="color: #ff4444;">*</span>
+                    </label>
+                    <select name="pickup_point" required 
+                            style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                        <option value="">Выберите пункт</option>
+                        {% for point in pickup_points %}
+                        <option value="{{ point }}">Пункт выдачи №{{ point }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">
+                        Дата доставки
+                    </label>
+                    <input type="date" name="delivery_date"
+                           style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                    <small style="color: #666; display: block; margin-top: 5px;">Оставьте пустым, если не указана</small>
+                </div>
+
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <p style="font-size: 18px; margin-bottom: 15px;">
+                        <strong>Итого к оплате:</strong>
+                        <span style="color: #2E8B57; font-size: 28px; font-weight: bold;">{{ "%.2f"|format(total) }} ₽</span>
+                    </p>
+
+                    <button type="submit" class="btn btn-success"
+                            style="width: 100%; padding: 15px; font-size: 18px; border: none; cursor: pointer;">
+                        ✅ Подтвердить заказ
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Правая колонка - состав заказа -->
+        <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 15px rgba(0,0,0,0.08);">
+            <h3 style="margin-bottom: 20px; color: #333;">🛒 Ваш заказ</h3>
+
+            <div style="max-height: 400px; overflow-y: auto; padding-right: 10px;">
+                {% for item in cart_items %}
+                <div style="display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #eee;">
+                    <div style="flex: 1;">
+                        <strong>{{ item.name }}</strong><br>
+                        <small style="color: #666;">Арт: {{ item.article }}</small><br>
+                        <small>Кол-во: {{ item.quantity }} шт.</small>
+                    </div>
+                    <div style="text-align: right; min-width: 100px;">
+                        {% set price = item.price %}
+                        {% if item.discount and item.discount > 0 %}
+                            {% set price = price * (100 - item.discount) / 100 %}
+                        {% endif %}
+                        <strong style="color: #2E8B57;">{{ "%.2f"|format(price * item.quantity) }} ₽</strong>
+                        {% if item.discount and item.discount > 0 %}
+                        <br><small style="color: #ff4444;">Скидка {{ item.discount }}%</small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #76e383;">
+                <div style="display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 10px;">
+                    <span>Всего товаров:</span>
+                    <strong>{{ cart_items|length }} шт.</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 18px;">
+                    <span>Общая сумма:</span>
+                    <strong style="color: #2E8B57;">{{ "%.2f"|format(total) }} ₽</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

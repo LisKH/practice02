@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}{% if product %}Редактирование{% else %}Добавление{% endif %} товара{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <h2 style="color: #498c51; margin-bottom: 20px;">
+        {% if product %}✏️ Редактирование товара{% else %}➕ Добавление товара{% endif %}
+    </h2>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% if not product %}
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Артикул товара:</label>
+            <input type="text" name="articlenumber" required
+                   placeholder="Например: ART001"
+                   style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+            <small style="color: #666;">Уникальный идентификатор товара</small>
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Название товара:</label>
+            <input type="text" name="name"
+                   value="{{ product.productname if product else '' }}"
+                   required
+                   style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+        </div>
+
+        <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+            <div style="flex: 1;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Категория:</label>
+                <input type="text" name="category"
+                       value="{{ product.productcategory if product else 'Рисование' }}"
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+
+            <div style="flex: 1;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Производитель:</label>
+                <input type="text" name="manufacturer"
+                       value="{{ product.productmanufacturer if product else '' }}"
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Описание товара:</label>
+            <textarea name="description"
+                     rows="4"
+                     placeholder="Подробное описание товара..."
+                     style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; resize: vertical;">{{ product.productdescription if product else '' }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+            <div style="flex: 1;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Цена (₽):</label>
+                <input type="number" step="0.01" min="0" name="cost"
+                       value="{{ product.productcost if product else '0' }}"
+                       required
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+            </div>
+
+            <div style="flex: 1;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Скидка (%):</label>
+                <input type="number" min="0" max="100" name="discount"
+                       value="{{ product.productdiscountamount if product else '0' }}"
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+            </div>
+
+            <div style="flex: 1;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">Количество:</label>
+                <input type="number" min="0" name="quantity"
+                       value="{{ product.productquantityinstock if product else '0' }}"
+                       style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Статус:</label>
+            <select name="status" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 16px;">
+                <option value="В наличии" {% if product and product.productstatus == 'В наличии' %}selected{% endif %}>В наличии</option>
+                <option value="Нет в наличии" {% if product and product.productstatus == 'Нет в наличии' %}selected{% endif %}>Нет в наличии</option>
+                <option value="Под заказ" {% if product and product.productstatus == 'Под заказ' %}selected{% endif %}>Под заказ</option>
+            </select>
+        </div>
+
+        <!-- БЛОК ЗАГРУЗКИ КАРТИНКИ -->
+        <div style="margin-bottom: 30px; padding: 20px; background: #f9f9f9; border-radius: 5px; border: 1px dashed #498c51;">
+            <h3 style="color: #498c51; margin-bottom: 15px;">🖼️ Изображение товара</h3>
+
+            {% if product and product.image_path %}
+            <div style="margin-bottom: 20px; text-align: center;">
+                <p style="margin-bottom: 10px;"><strong>Текущее изображение:</strong></p>
+                <img src="{{ url_for('static', filename=product.image_path) }}"
+                     alt="{{ product.productname }}"
+                     style="max-width: 200px; max-height: 150px; border: 1px solid #ddd; padding: 5px; background: white;"
+                     onerror="this.src='{{ url_for('static', filename='images/default.png') }}'">
+                <div style="margin-top: 10px;">
+                    <a href="{{ url_for('delete_product_image', product_id=product.productarticlenumber) }}"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Удалить текущее изображение?')"
+                       style="background: #ff4444; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none;">
+                        🗑️ Удалить текущую картинку
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 500;">
+                    {% if product and product.image_path %}Заменить изображение:{% else %}Загрузить изображение:{% endif %}
+                </label>
+                <input type="file" name="product_image" accept="image/*"
+                       style="width: 100%; padding: 10px; background: white; border: 1px solid #ddd; border-radius: 5px;">
+                <div style="margin-top: 8px; color: #666; font-size: 14px;">
+                    📌 Поддерживаются форматы: PNG, JPG, JPEG, GIF<br>
+                    📌 Максимальный размер: 300x200 пикселей (будет сжато автоматически)<br>
+                    📌 Если не загрузить изображение, будет использоваться заглушка
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; padding-top: 20px; border-top: 1px solid #eee;">
+            <button type="submit" class="btn btn-primary" style="flex: 1; padding: 14px; font-size: 16px;">
+                {% if product %}💾 Сохранить изменения{% else %}➕ Добавить товар{% endif %}
+            </button>
+            <a href="{{ url_for('products') }}" class="btn" style="background: #6c757d; color: white; padding: 14px 30px; text-decoration: none; border-radius: 5px;">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.btn-primary {
+    background: #498c51;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.btn-primary:hover {
+    background: #3a6d3f;
+}
+.btn-danger {
+    background: #dc3545;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.btn-danger:hover {
+    background: #c82333;
+}
+</style>
+{% endblock %}

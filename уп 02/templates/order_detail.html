@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ #{{ order.orderid }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+        <h2 style="margin: 0; color: #498c51;">📋 Детали заказа #{{ order.orderid }}</h2>
+        
+        <a href="{{ url_for('my_orders') }}" class="btn btn-primary" 
+           style="padding: 10px 20px; text-decoration: none;">← Назад к заказам</a>
+    </div>
+    
+    <div style="background: white; border-radius: 10px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); padding: 25px; margin-bottom: 25px;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div>
+                <p><strong>Статус:</strong></p>
+                {% set status_colors = {
+                    'Новый': '#87ceeb',
+                    'В обработке': '#ffd700',
+                    'Собран': '#98fb98',
+                    'В пути': '#ffb6c1',
+                    'Готов к выдаче': '#90ee90',
+                    'Выдан': '#32cd32',
+                    'Отменен': '#ff4444'
+                } %}
+                <span style="background: {{ status_colors.get(order.orderstatus, '#76e383') }}; 
+                      color: {% if order.orderstatus in ['Выдан', 'Отменен'] %}white{% else %}#333{% endif %};
+                      padding: 6px 15px; border-radius: 20px; font-size: 14px; display: inline-block;">
+                    {{ order.orderstatus }}
+                </span>
+            </div>
+            
+            <div>
+                <p><strong>Дата заказа:</strong> 
+                    {% if order.created_at %}
+                        {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}
+                    {% else %}
+                        {{ order.orderdeliverydate.strftime('%d.%m.%Y') if order.orderdeliverydate else 'Не указана' }}
+                    {% endif %}
+                </p>
+            </div>
+            
+            <div>
+                <p><strong>Пункт выдачи:</strong> {{ order.orderpickuppoint or 'Не указан' }}</p>
+            </div>
+            
+            <div>
+                <p><strong>Дата доставки:</strong> 
+                    {% if order.orderdeliverydate %}
+                        {{ order.orderdeliverydate.strftime('%d.%m.%Y') }}
+                    {% else %}
+                        Не указана
+                    {% endif %}
+                </p>
+            </div>
+            
+            <div>
+                <p><strong>Общая сумма:</strong> <span style="color: #2E8B57; font-size: 20px; font-weight: bold;">{{ "%.2f"|format(order.total_amount|float) if order.total_amount else '0.00' }} ₽</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <h3 style="margin-bottom: 15px;">🛍️ Состав заказа</h3>
+    
+    <div style="background: white; border-radius: 10px; box-shadow: 0 2px 15px rgba(0,0,0,0.08); overflow: hidden;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #76e383; color: #333;">
+                    <th style="padding: 15px 20px; text-align: left;">Товар</th>
+                    <th style="padding: 15px 20px; text-align: left;">Цена</th>
+                    <th style="padding: 15px 20px; text-align: left;">Количество</th>
+                    <th style="padding: 15px 20px; text-align: left;">Скидка</th>
+                    <th style="padding: 15px 20px; text-align: left;">Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 15px 20px;">
+                        <strong>{{ item.product_name }}</strong><br>
+                        <small style="color: #666;">Арт: {{ item.product_article }}</small>
+                    </td>
+                    <td style="padding: 15px 20px;">{{ "%.2f"|format(item.price|float) }} ₽</td>
+                    <td style="padding: 15px 20px;">{{ item.quantity }} шт.</td>
+                    <td style="padding: 15px 20px;">
+                        {% if item.discount and item.discount > 0 %}
+                            <span style="color: #ff4444;">-{{ item.discount }}%</span>
+                        {% else %}
+                            Нет
+                        {% endif %}
+                    </td>
+                    <td style="padding: 15px 20px; font-weight: bold; color: #2E8B57;">
+                        {% set price = item.price|float %}
+                        {% if item.discount and item.discount > 0 %}
+                            {% set price = price * (100 - item.discount) / 100 %}
+                        {% endif %}
+                        {{ "%.2f"|format(price * item.quantity) }} ₽
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="background: #f9f9f9; font-weight: bold;">
+                    <td colspan="4" style="padding: 15px 20px; text-align: right;">Итого:</td>
+                    <td style="padding: 15px 20px; color: #2E8B57; font-size: 18px;">
+                        {{ "%.2f"|format(order.total_amount|float) if order.total_amount else '0.00' }} ₽
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{% if order %}Редактирование{% else %}Добавление{% endif %} заказа{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; background: white; padding: 35px; border-radius: 10px; box-shadow: 0 2px 15px rgba(0,0,0,0.08);">
+    <h2 style="color: #498c51; margin-bottom: 25px; border-bottom: 2px solid #76e383; padding-bottom: 15px;">
+        {% if order %}✏️ Редактирование заказа #{{ order.orderid }}{% else %}➕ Добавление заказа{% endif %}
+    </h2>
+
+    <form method="POST">
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">
+                Статус заказа <span style="color: #ff4444;">*</span>
+            </label>
+            <select name="orderstatus" required
+                    style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+                {% for status in statuses %}
+                <option value="{{ status }}" {% if order and order.orderstatus == status %}selected{% endif %}>
+                    {{ status }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">
+                Дата доставки
+            </label>
+            <input type="date" name="orderdeliverydate"
+                   value="{% if order and order.orderdeliverydate %}{{ order.orderdeliverydate.strftime('%Y-%m-%d') }}{% endif %}"
+                   style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+            <small style="color: #666; display: block; margin-top: 5px;">Оставьте пустым, если дата не указана</small>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">
+                Пункт выдачи
+            </label>
+            <input type="text" name="orderpickuppoint"
+                   value="{{ order.orderpickuppoint if order else '' }}"
+                   placeholder="Например: 931"
+                   style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 16px;">
+            <small style="color: #666; display: block; margin-top: 5px;">Номер или адрес пункта выдачи</small>
+        </div>
+
+        <div style="display: flex; gap: 15px; padding-top: 10px; border-top: 1px solid #eee;">
+            <button type="submit" class="btn btn-primary"
+                    style="flex: 1; padding: 14px; background: #498c51; color: white; border: none; border-radius: 6px;
+                           font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.3s;">
+                {% if order %}💾 Сохранить изменения{% else %}➕ Добавить заказ{% endif %}
+            </button>
+            <a href="{{ url_for('orders') }}"
+               style="padding: 14px 30px; background: #6c757d; color: white; text-decoration: none; border-radius: 6px;
+                      font-size: 16px; font-weight: 600; text-align: center;">
+                Отмена
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+input:focus, select:focus {
+    border-color: #498c51 !important;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(73, 140, 81, 0.1);
+}
+</style>
+{% endblock %}
